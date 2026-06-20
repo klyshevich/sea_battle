@@ -15,9 +15,9 @@ public class Field {
 
     // Заполняет поле пустыми клетками
     public void createFieldForGame(){
-        for(int x = 0; x < ROW_COUNT;){
-            for(int y = 0; y < COL_COUNT;){
-                field[x][y] = new Cell(++x,++y,false);
+        for(int x = 0; x < ROW_COUNT;x++){
+            for(int y = 0; y < COL_COUNT;y++){
+                field[x][y] = new Cell(x,y,false);
             }
         }
     }
