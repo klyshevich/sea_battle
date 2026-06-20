@@ -40,4 +40,10 @@ public class Cell {
     public void setOccupied(boolean isOccupied) {
         this.isOccupied = isOccupied;
     }
+
+    /**
+     * Получаем занятость ячейки
+     * @return true если занята false если свободная
+     */
+    public boolean getOccupied(){return this.isOccupied;}
 }
