@@ -14,7 +14,7 @@ public class Ship {
      */
     public Ship(int size){
         this.size = size;
-        shipCells = new Cell[this.size];
+        this.shipCells = new Cell[this.size];
     }
 
     /**
@@ -30,7 +30,7 @@ public class Ship {
      * @return Возвращает true - принадлежит, и false - нет
      */
     public boolean containsCell(int x, int y){
-        for(Cell cell : shipCells){
+        for(Cell cell : this.shipCells){
             int[] cellXY = cell.getCell();
             int cellX = cellXY[0];
             int cellY = cellXY[1];
@@ -44,9 +44,56 @@ public class Ship {
      * @return возвращает true если мертв false если жив
      */
     public boolean isDead(){
-        for(Cell cell : shipCells){
-            if(cell.isOccupied()) return false;
+        for(Cell cell : this.shipCells){
+            if(!cell.isHit()) return false; // корабль жив, пока есть не подбитая клетка
         }
         return true;
+    }
+
+    /**
+    * Регистрирует попадание по указанной координате.
+    * Секция корабля уничтожается (помечается как не занятая).
+    * @return true, если координата действительно принадлежала кораблю.
+    */
+    public boolean markHit(int x, int y){
+        for(Cell  cell : this.shipCells){
+            int cellX = cell.getCell()[0];
+            int cellY = cell.getCell()[1];
+
+            if(cellX == x && cellY == y){
+                cell.setHit(true);
+                return true;
+            }
+        }
+        return  false; // клетка не принадлежит этому кораблю
+    }
+
+
+    /**
+     * Геттер на размерность корабля
+     * @return возвращает размер size объекта класса Ship
+     */
+    public int getSize(){return this.size;}
+
+    /**
+     * Геттер на клетки корабля
+     * @return возвращает массив shipCells объекта класса Ship - клетки, на которых расположен корабль
+     */
+    public Cell[] getShipCells(){return this.shipCells;}
+
+    /**
+     * Проверяет, подбита ли уже указанная клетка корабля.
+     * @return true, если клетка принадлежит кораблю и подбита
+     */
+    public boolean isCellHit(int x, int y){
+        for(Cell cell : this.shipCells){
+            int cellX = cell.getCell()[0];
+            int cellY = cell.getCell()[1];
+            if(cellX == x && cellY == y){
+                return cell.isHit();
+            }
+        }
+
+        return false;
     }
 }
