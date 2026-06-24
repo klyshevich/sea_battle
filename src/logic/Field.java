@@ -7,19 +7,27 @@ public class Field {
     private final int COL_COUNT = 10; // По вертикали кол-во ячеек
 
     // Игровое поле - двумерный массив ячеек
-    private Cell[][] field = new Cell[ROW_COUNT][COL_COUNT];
+    private Cell[][] cells = new Cell[ROW_COUNT][COL_COUNT];
 
 
     // Определяем private конструктор класса по умолчанию
     private Field(){}
 
+
     // Заполняет поле пустыми клетками
-    public void createFieldForGame(){
+    public void fillEmptyFieldForGame(){
         for(int x = 0; x < ROW_COUNT;x++){
             for(int y = 0; y < COL_COUNT;y++){
-                field[x][y] = new Cell(x,y,false);
+                cells[x][y] = new Cell(x,y,false);
             }
         }
+    }
+
+    // Создаем поле для игры
+    public static Field createNewField() {
+        Field field = new Field();
+        field.fillEmptyFieldForGame();
+        return field;
     }
 
     /**
@@ -27,7 +35,7 @@ public class Field {
      * @return возвращает игровое поле
      */
     public Cell[][] getGameField(){
-        return this.field;
+        return this.cells;
     }
 
 }

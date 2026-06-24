@@ -1,5 +1,8 @@
 package logic;
 
+/**
+ * Класс Ship описывает корабль
+ */
 public class Ship {
 
     int size; // Размерность корабля (1-4)
@@ -42,9 +45,8 @@ public class Ship {
      */
     public boolean isDead(){
         for(Cell cell : shipCells){
-            if(cell.getOccupied()) return false;
+            if(cell.isOccupied()) return false;
         }
-
         return true;
     }
 }
