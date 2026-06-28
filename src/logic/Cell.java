@@ -5,141 +5,79 @@ package logic;
  */
 public class Cell {
 
-    // Координаты ячейки x - по горизонтали, y - по вертикали
-    private final int X;
-    private final int Y;
+    private final int X, Y; // Координаты ячейки X - по горизонтали, Y - по вертикали
+    private CellState state;
+    private Ship ship; // null, если клетка не содержит части корабля
 
-    // true - ячейка занята, false - свободна
-    private boolean isOccupied;
-
-    // true если был выстрел по ячейке
-    private boolean isHit;
 
     /**
-     * По началу при инициализации ячейки заносим ее координаты
-     *
-     * @param x          - по горизонтали
-     * @param y          - по вертикали
-     * @param isOccupied - пустая или нет
+     * Создаёт пустую клетку с заданными координатами.
      */
-    public Cell(int x, int y, boolean isOccupied) {
+    public Cell(int x, int y) {
         this.X = x;
         this.Y = y;
-        this.isOccupied = isOccupied;
+        this.state = CellState.EMPTY;
+        this.ship = null;
     }
 
-    /**
-     * Метод для получения ячейки
-     *
-     * @return Координаты ячейки в виде одномерного массива
-     */
-    public int[] getCell() {
-        int[] cell = {this.X, this.Y};
-        return cell;
-    }
+    // Геттеры
+    public int getX() { return this.X; }
+    public int getY() { return this.Y; }
+    public CellState getState() { return this.state; }
+    public Ship getShip() { return this.ship; }
 
     /**
-     * Метод меняет значение ячейки
-     *
-     * @param isOccupied - заполняет или освобождает ячейку
-     */
-    public void setOccupied(boolean isOccupied) {
-        this.isOccupied = isOccupied;
-    }
-
-    /**
-     * Получаем занятость ячейки
-     *
-     * @return true если занята false если свободная
+     * Проверяет, занята ли клетка частью корабля (независимо от попаданий).
+     * @return true если в клетке часть корабля, иначе false
      */
     public boolean isOccupied() {
-        return this.isOccupied;
+        return this.state == CellState.SHIP;
     }
 
     /**
-     * Получаем прострел ячейки
-     *
-     * @return true если стреляли false если нет
+     * Проверяет, был ли уже произведён выстрел по этой клетке.
+     * @return true если в клетку стреляли, иначе false
      */
-    public boolean isHit() {
-        return isHit;
+    public boolean isAlreadyShot() {
+        return this.state == CellState.HIT || this.state == CellState.MISS;
     }
 
     /**
-     * Метод меняет значение ячейки
-     *
-     * @param hit - прострел ячейки
+     * Размещает корабль в этой клетке. Должна быть пустой.
+     * @param ship корабль, которому принадлежит данная клетка
+     * @throws IllegalStateException если клетка уже занята
      */
-    public void setHit(boolean hit) {
-        this.isHit = hit;
+    public void placeShip(Ship ship) {
+        if (this.state != CellState.EMPTY) {
+            throw new IllegalStateException("Нельзя разместить корабль: клетка (" + this.X
+                    + "," + this.Y + ") уже занята.");
+        }
+        this.ship = ship;
+        this.state = CellState.SHIP;
     }
 
     /**
-     * Метод получает номер столбца поля
-     * @param c - координата по вертикали изначально для удобства задается в буквах от А до К
-     * @return - возвращает номер столбца в двумерном массиве (морском поле)
+     * Обрабатывает выстрел по данной клетке.
+     * @return результат выстрела (MISS или HIT). Потопление определяется на уровне корабля.
+     * @throws IllegalStateException если по клетке уже стреляли
      */
-    public static int convertCharToNumber(char c) {
-        String str = String.valueOf(c);
-        String lowerStr = str.toLowerCase();
-
-        char ch = lowerStr.charAt(0);
-        switch (ch) {
-            case 'а':
-                return 0;
-            case 'б':
-                return 1;
-            case 'в':
-                return 2;
-            case 'г':
-                return 3;
-            case 'д':
-                return 4;
-            case 'е':
-                return 5;
-            case 'ж':
-                return 6;
-            case 'з':
-                return 7;
-            case 'и':
-                return 8;
-            case 'к':
-                return 9;
-            default:
-                return -1;
+    public ShotResult takeShot() {
+        if (isAlreadyShot()) {
+            throw new IllegalStateException("Нельзя выстрелить повторно: клетка (" + this.X
+                    + "," + this.Y + ") уже обстреляна.");
+        }
+        if (this.state == CellState.SHIP) {
+            this.state = CellState.HIT;
+            return ShotResult.HIT;
+        } else { // state == EMPTY
+            this.state = CellState.MISS;
+            return ShotResult.MISS;
         }
     }
 
-    /**
-     * Получает букву для логирования
-     * @param n - номер столбца
-     * @return - возвращает букву для логирования
-     */
-    public static char convertNumberToChar(int n) {
-        switch (n) {
-            case 0:
-                return 'А';
-            case 1:
-                return 'Б';
-            case 2:
-                return 'В';
-            case 3:
-                return 'Г';
-            case 4:
-                return 'Д';
-            case 5:
-                return 'Е';
-            case 6:
-                return 'Ж';
-            case 7:
-                return 'З';
-            case 8:
-                return 'И';
-            case 9:
-                return 'К';
-            default:
-                return 'Я';
-        }
+    @Override
+    public String toString() {
+        return "(" + this.X + "," + this.Y + ") " + this.state;
     }
 }
 
