@@ -122,7 +122,8 @@ public class Field {
     public Ship placeShip(int x, int y, int size, boolean horizontal) {
         Ship ship = new Ship(size);
         ship.setOrientation(horizontal ? Orientation.HORIZONTAL : Orientation.VERTICAL);
-        ship.setStartCoordinate(new Coordinate(x, y));
+        ship.setStartX(x);
+        ship.setStartY(y);
 
         Cell[] shipCells = new Cell[size];
         for (int i = 0; i < size; i++) {

@@ -5,95 +5,153 @@ package logic;
  */
 public class Ship {
 
-    int size; // Размерность корабля (1-4)
-    Cell[] shipCells; // Массив будет хранить расположение корабля
+    private final int SIZE; // Размер корабля (количество палуб, от 1 до 4).
+    private Cell[] shipCells; // Клетки, которые занимает корабль на поле.
+    private Orientation orientation; // Ориентация корабля: горизонтальная (вправо) или вертикальная (вниз).
+    private int startX; // Начальная координата по горизонтали (0..9).
+    private int startY; // Начальная координата по вертикали (0..9).
 
     /**
-     * Создаем корабль заданной размерности без расположения
-     * @param size - размерность
+     * Конструктор создаёт корабль заданного размера без привязки к клеткам.
+     * Клетки, ориентация и начальные координаты устанавливаются позже через соответствующие методы.
+     * @param size количество палуб (1..4)
      */
-    public Ship(int size){
-        this.size = size;
-        this.shipCells = new Cell[this.size];
+    public Ship(int size) {
+        this.SIZE = size;
+        this.shipCells = new Cell[size];
     }
 
     /**
-     * Располагаем корабль по координатам
-     * @param cells - ячейки, в которых расположен корабль
+     * Связывает корабль с массивом клеток, которые он занимает.
+     * @param cells массив клеток длиной, равной размеру корабля
      */
-    public void setShipCells(Cell[] cells){ shipCells = cells;}
-
-    /**
-     * Метод проверяет, принадлежит ли клетка кораблю
-     * @param x - координата по горизонтали
-     * @param y - по вертикали
-     * @return Возвращает true - принадлежит, и false - нет
-     */
-    public boolean containsCell(int x, int y){
-        for(Cell cell : this.shipCells){
-            int[] cellXY = cell.getCell();
-            int cellX = cellXY[0];
-            int cellY = cellXY[1];
-            if(cellX == x && cellY == y) return true;
-        }
-
-        return false;
-    }
-    /**
-     * Получаем состояние корабля
-     * @return возвращает true если мертв false если жив
-     */
-    public boolean isDead(){
-        for(Cell cell : this.shipCells){
-            if(!cell.isHit()) return false; // корабль жив, пока есть не подбитая клетка
-        }
-        return true;
+    public void setShipCells(Cell[] cells) {
+        this.shipCells = cells;
     }
 
     /**
-    * Регистрирует попадание по указанной координате.
-    * Секция корабля уничтожается (помечается как не занятая).
-    * @return true, если координата действительно принадлежала кораблю.
-    */
-    public boolean markHit(int x, int y){
-        for(Cell  cell : this.shipCells){
-            int cellX = cell.getCell()[0];
-            int cellY = cell.getCell()[1];
+     * Задаёт ориентацию корабля.
+     * @param orientation HORIZONTAL или VERTICAL
+     */
+    public void setOrientation(Orientation orientation) {
+        this.orientation = orientation;
+    }
 
-            if(cellX == x && cellY == y){
-                cell.setHit(true);
+    /**
+     * Задаёт начальную координату по горизонтали.
+     * @param startX координата X (0..9)
+     */
+    public void setStartX(int startX) {
+        this.startX = startX;
+    }
+
+    /**
+     * Задаёт начальную координату по вертикали.
+     * @param startY координата Y (0..9)
+     */
+    public void setStartY(int startY) {
+        this.startY = startY;
+    }
+
+    /**
+     * Возвращает размер корабля.
+     * @return количество палуб
+     */
+    public int getSize() {
+        return SIZE;
+    }
+
+    /**
+     * Возвращает массив клеток, занятых кораблём.
+     * @return массив объектов Cell
+     */
+    public Cell[] getShipCells() {
+        return shipCells;
+    }
+
+    /**
+     * Возвращает ориентацию корабля.
+     * @return HORIZONTAL или VERTICAL
+     */
+    public Orientation getOrientation() {
+        return orientation;
+    }
+
+    /**
+     * Возвращает начальную координату по горизонтали.
+     * @return startX
+     */
+    public int getStartX() {
+        return startX;
+    }
+
+    /**
+     * Возвращает начальную координату по вертикали.
+     * @return startY
+     */
+    public int getStartY() {
+        return startY;
+    }
+
+    /**
+     * Проверяет, принадлежит ли указанная клетка (по координатам) данному кораблю.
+     * @param x координата по горизонтали
+     * @param y координата по вертикали
+     * @return true, если клетка с такими координатами входит в состав корабля
+     */
+    public boolean containsCell(int x, int y) {
+        for (Cell cell : shipCells) {
+            if (cell.getX() == x && cell.getY() == y) {
                 return true;
             }
         }
-        return  false; // клетка не принадлежит этому кораблю
+        return false;
     }
 
-
     /**
-     * Геттер на размерность корабля
-     * @return возвращает размер size объекта класса Ship
+     * Проверяет, был ли выстрел по указанной клетке и попал ли он именно в палубу этого корабля.
+     * Используется, чтобы понять, подбита ли конкретная часть корабля.
+     * @param x координата по горизонтали
+     * @param y координата по вертикали
+     * @return true, если клетка принадлежит кораблю и в неё уже попали (HIT)
      */
-    public int getSize(){return this.size;}
-
-    /**
-     * Геттер на клетки корабля
-     * @return возвращает массив shipCells объекта класса Ship - клетки, на которых расположен корабль
-     */
-    public Cell[] getShipCells(){return this.shipCells;}
-
-    /**
-     * Проверяет, подбита ли уже указанная клетка корабля.
-     * @return true, если клетка принадлежит кораблю и подбита
-     */
-    public boolean isCellHit(int x, int y){
-        for(Cell cell : this.shipCells){
-            int cellX = cell.getCell()[0];
-            int cellY = cell.getCell()[1];
-            if(cellX == x && cellY == y){
-                return cell.isHit();
+    public boolean isCellHit(int x, int y) {
+        for (Cell cell : shipCells) {
+            if (cell.getX() == x && cell.getY() == y) {
+                return cell.getState() == CellState.HIT;
             }
         }
-
         return false;
+    }
+
+    /**
+     * Регистрирует попадание по палубе корабля с указанными координатами.
+     * Помечает клетку как подбитую (HIT).
+     * @param x координата выстрела по горизонтали
+     * @param y координата выстрела по вертикали
+     * @return true, если клетка действительно принадлежала кораблю и была отмечена;
+     *         false – если координаты не относятся к этому кораблю
+     */
+    public boolean markHit(int x, int y) {
+        for (Cell cell : shipCells) {
+            if (cell.getX() == x && cell.getY() == y) {
+                cell.takeShot();  // переводит состояние SHIP -> HIT
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Проверяет, уничтожен ли корабль полностью (все его клетки подбиты).
+     * @return true, если все клетки корабля имеют состояние HIT; false – если есть хоть одна целая палуба
+     */
+    public boolean isDead() {
+        for (Cell cell : shipCells) {
+            if (cell.getState() != CellState.HIT) {
+                return false;
+            }
+        }
+        return true;
     }
 }
